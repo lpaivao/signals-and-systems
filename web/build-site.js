@@ -35,6 +35,19 @@ const ROOT  = path.join(__dirname, '..');
 const DIST  = path.join(ROOT, 'dist');
 const SITE  = path.join(ROOT, 'site');
 
+/* `node web/build-site.js pt-br` assembles the Brazilian Portuguese site: the
+   translated artifact (sanitised the same way, with the Portuguese labels of
+   the two instructor renderers), the translated lecture notes, the two
+   documents not yet translated, and a Portuguese cover page with no visit
+   counter. With no argument, the English site exactly as before. */
+const LOCALE = process.argv[2] || '';
+const PT = LOCALE === 'pt-br';
+if (LOCALE && !PT) throw new Error('build-site: unknown locale ' + LOCALE);
+const ARTIFACT = PT ? 'Sinais_e_Sistemas.html' : 'Signals_and_Systems.html';
+const L = PT ? { instrHead: 'Nota do professor', teachHead: 'Nota de ensino',
+                 extraLeaks: ['nota do professor', 'nota de ensino', 'dica ao apresentador'] }
+             : { instrHead: 'Instructor note', teachHead: 'Teaching note', extraLeaks: [] };
+
 const log = m => console.log(m);
 const fail = m => { throw new Error('build-site: ' + m); };
 
@@ -45,10 +58,19 @@ function run(cwd, script) {
   execFileSync(process.execPath, [script], { cwd, stdio: ['ignore', 'pipe', 'inherit'] });
 }
 
+function runArgs(cwd, script, args) {
+  log('  · ' + path.relative(ROOT, path.join(cwd, script)) + ' ' + args.join(' '));
+  execFileSync(process.execPath, [script, ...args], { cwd, stdio: ['ignore', 'pipe', 'inherit'] });
+}
+
 log('Building the pipeline');
+if (PT) {
+  runArgs(path.join(ROOT, 'build'), 'build.js', ['pt-br']);   /* → dist/Sinais_e_Sistemas.html */
+} else {
 run(path.join(ROOT, 'build'), 'build.js');      /* → dist/Signals_and_Systems.html */
 run(path.join(ROOT, 'notes'), 'build.js');      /* → dist/Lecture_Notes.html       */
 run(path.join(ROOT, 'notes'), 'editions.js');   /* → the three printed editions    */
+}
 
 /* ------------------------------------------------- 2. scanning primitives */
 
@@ -152,7 +174,9 @@ function replaceExactly(text, find, into, n, what) {
 
 log('Removing the instructor edition from the published artifact');
 
-let art = fs.readFileSync(path.join(DIST, 'Signals_and_Systems.html'), 'utf8');
+/* Line endings are made LF first: on a Windows checkout the sources carry CRLF,
+   and the multi-line transforms below are written with LF. */
+let art = fs.readFileSync(path.join(DIST, ARTIFACT), 'utf8').replace(/\r\n/g, '\n');
 
 /* `build/build.js` labels every script module it concatenates, so the module
    boundaries survive into the built file. The content transforms are applied
@@ -193,7 +217,7 @@ art = replaceExactly(art,
    so a block that some later edit reintroduces still cannot reach the page. */
 art = replaceExactly(art,
   `    instr:   b => \`<div class="instr"><div class="instr-panel">
-        <span class="note-h">\${md(b.head||'Instructor note')}</span>\${symLinks(md(b.html))}</div></div>\`,`,
+        <span class="note-h">\${md(b.head||'${L.instrHead}')}</span>\${symLinks(md(b.html))}</div></div>\`,`,
   `    instr:   () => '',`,
   1, 'instructor block renderer');
 
@@ -201,7 +225,7 @@ art = replaceExactly(art,
    the branch that would have drawn it is emptied too — otherwise the words
    survive in the renderer and turn up in a source search. */
 art = replaceExactly(art,
-  '${q.teach?`<div class="instr"><div class="instr-panel"><span class="note-h">Teaching note</span>${md(q.teach)}</div></div>`:\'\'}',
+  '${q.teach?`<div class="instr"><div class="instr-panel"><span class="note-h">' + L.teachHead + '</span>${md(q.teach)}</div></div>`:\'\'}',
   '', 1, 'question teaching-note renderer');
 
 /* Nothing that names the removed edition may survive as something a reader
@@ -220,7 +244,7 @@ const RESIDUE = [
 ];
 const leaks = [];
 const lower = art.toLowerCase();
-for (const word of ['instructor', 'presenter note', 'teaching note']) {
+for (const word of ['instructor', 'presenter note', 'teaching note'].concat(L.extraLeaks)) {
   let from = 0, i;
   while ((i = lower.indexOf(word, from)) !== -1) {
     const around = art.slice(Math.max(0, i - 70), i + 70).replace(/\s+/g, ' ');
@@ -247,9 +271,14 @@ const copy = (from, to) => {
 };
 
 log('Assembling site/');
-fs.writeFileSync(path.join(SITE, 'Signals_and_Systems.html'), art);
-log('  · Signals_and_Systems.html  ' + (art.length / 1048576).toFixed(2) + ' MB  (sanitised)');
+fs.writeFileSync(path.join(SITE, ARTIFACT), art);
+log('  · ' + ARTIFACT + '  ' + (art.length / 1048576).toFixed(2) + ' MB  (sanitised)');
 
+if (PT) {
+  /* The pt-BR site publishes the PDFs only: the translated notes, and the two
+     documents that are still in English, as tracked deliverables. */
+  copy(path.join(DIST, 'Notas_de_Aula.pdf'), 'Notas_de_Aula.pdf');
+} else {
 copy(path.join(DIST, 'Lecture_Notes.html'), 'Lecture_Notes.html');
 copy(path.join(DIST, 'Student_Workbook.html'), 'Student_Workbook.html');
 copy(path.join(DIST, 'Formula_Reference.html'), 'Formula_Reference.html');
@@ -257,6 +286,7 @@ copy(path.join(DIST, 'Formula_Reference.html'), 'Formula_Reference.html');
 /* The lecture notes, student workbook and formula reference PDFs are published
    as tracked deliverables. The instructor edition remains local. */
 copy(path.join(DIST, 'Lecture_Notes.pdf'), 'Lecture_Notes.pdf');
+}
 copy(path.join(DIST, 'Student_Workbook.pdf'), 'Student_Workbook.pdf');
 copy(path.join(DIST, 'Formula_Reference.pdf'), 'Formula_Reference.pdf');
 
@@ -274,7 +304,7 @@ function pdfLabel(file) {
   return 'PDF · ' + pages + ' pp · ' + size;
 }
 let labels = 0;
-const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace(
+const index = fs.readFileSync(path.join(__dirname, PT ? 'index-pt-br.html' : 'index.html'), 'utf8').replace(
   /(<a class="doc" href="([^"]+\.pdf)"[\s\S]*?<span class="label">)[^<]*(<\/span>)/g,
   (m, head, pdf, tail) => { labels++; return head + pdfLabel(path.join(SITE, pdf)) + tail; });
 if (labels !== 3) fail('expected 3 PDF labels on the cover page, found ' + labels);
@@ -298,8 +328,10 @@ const published = fs.readdirSync(SITE, { recursive: true }).filter(f => !f.start
 const forbidden = published.filter(f => /instructor/i.test(f));
 if (forbidden.length) fail('instructor material reached the site: ' + forbidden.join(', '));
 
+if (!PT) {
 const workbook = fs.readFileSync(path.join(SITE, 'Student_Workbook.html'), 'utf8');
 if (/Teaching note|Not for distribution/i.test(workbook))
   fail('the student workbook carries instructor material');
+}
 
 log('site/ holds ' + published.length + ' files: ' + published.join(', '));

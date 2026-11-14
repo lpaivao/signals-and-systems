@@ -54,8 +54,14 @@ code_check Python 41/41 (MATLAB não verificado); PDF das notas 292 páginas, 0 
   estranho como matemática. Foi traduzido como está; se for erro, avisar o professor numa issue.
 - Caderno do aluno e formulário em pt-BR: `notes/editions.js` tem os textos fixos no próprio código;
   precisa de um mecanismo de idioma (ou uma cópia) antes de gerar `Caderno_do_Aluno.pdf`.
-- Build do site para a edição pt-BR (`web/build-site.js`) e publicação.
 - Separador decimal: hoje é o ponto, como no original.
 - Duas glosas acrescentadas nas notas (`c23.js`): "do inglês *finite/infinite impulse response*" ao
   lado de FIR e IIR. Remover se a tradução tiver de ser estritamente literal.
 - Issue no repositório do professor antes da PR.
+
+## Publicação (Vercel)
+
+- O `main` do fork agora tem a edição pt-BR, e o `vercel.json` do fork constrói o site pt-BR
+  (`node web/build-site.js pt-br`). O Vercel só publica o `main` (`git.deploymentEnabled`).
+- A capa pt-BR é `web/index-pt-br.html`, sem o contador de visitas do professor.
+- Para a PR ao professor: não incluir a mudança no `vercel.json`, que é específica deste fork.
