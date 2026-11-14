@@ -7,8 +7,14 @@ const path=require('path');
 const fs=require('fs');
 const {execFileSync}=require('child_process');
 
-const COURSE = 'Signals and Systems';
-const EDITIONS = [
+/* `node pw.js ../notes/topdf.js pt-br` prints the translated edition, which so far
+   has the lecture notes only. With no argument, the English documents as before. */
+const LOCALE = process.argv[2] || '';
+const COURSE = LOCALE==='pt-br' ? 'Sinais e Sistemas' : 'Signals and Systems';
+const FOOT = LOCALE==='pt-br' ? '© 2026 Hüseyin Uğur Yıldız · huguryildiz.com · Conteúdo do curso: CC BY-NC-SA 4.0 · Tradução pt-BR' : '';
+const EDITIONS = LOCALE==='pt-br' ? [
+  ['Notas_de_Aula',        'Notas de Aula']
+] : [
   ['Lecture_Notes',        'Lecture Notes'],
   ['Student_Workbook',     'Student Workbook'],
   ['Instructor_Solutions', 'Instructor Solutions'],
@@ -49,12 +55,12 @@ const pagesOf = (file, ids) => {
    const errs=[], warns=[]; p.on('pageerror',e=>errs.push(e.message));
    p.on('console',m=>{ if(m.type()==='error') errs.push('CONSOLE: '+m.text());
                        if(m.type()==='warning' && m.text().startsWith('NOTES:')) warns.push(m.text()); });
-   await p.goto('file://'+path.resolve(__dirname,'..','dist',name+'.html'),{waitUntil:'load'});
+   await p.goto(require('url').pathToFileURL(path.resolve(__dirname,'..','dist',name+'.html')).href,{waitUntil:'load'});
    await p.waitForTimeout(900);
    await p.addStyleTag({content:`
      @page{ @top-right{ content:"${COURSE} — ${doc}"; font-family:-apple-system,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif;
                         font-size:7.5pt; color:#8A8478; }
-            @bottom-right{ content:"${doc} · " counter(page); } }
+            @bottom-right{ content:"${doc} · " counter(page); }${FOOT?` @bottom-left{ content:"${FOOT}"; }`:''} }
      .pgmark{ position:absolute; left:0; top:0; font-size:4pt; line-height:1; color:#fff; white-space:nowrap; }`});
    const n=await p.evaluate(()=>document.querySelectorAll('.page').length);
    const ke=await p.evaluate(()=>document.querySelectorAll('.katex-error').length);

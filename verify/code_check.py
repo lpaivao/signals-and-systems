@@ -9,7 +9,9 @@ macOS install path; if none is found, the MATLAB half is reported as SKIP."""
 import glob, json, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = sorted(glob.glob(os.path.join(ROOT, 'build', 'src', '7?_code_m*.js')))
+# CODE_SRC names another folder under build/, such as src-pt-br for a translated
+# edition; only the code files present there are run.
+FILES = sorted(glob.glob(os.path.join(ROOT, 'build', os.environ.get('CODE_SRC', 'src'), '7?_code_m*.js')))
 
 def load(path):
     js = ("const fs=require('fs');const src=fs.readFileSync(process.argv[1],'utf8');"
@@ -35,15 +37,15 @@ tmp = tempfile.mkdtemp()
 for f in FILES:
     for sid, e in load(f).items():
         if ONLY and not any(sid.startswith(p) for p in ONLY): continue
-        r = subprocess.run([sys.executable, '-c', e['py']], capture_output=True, text=True,
-                           env=dict(os.environ, MPLBACKEND='Agg'))
+        r = subprocess.run([sys.executable, '-c', e['py']], capture_output=True, text=True, encoding='utf-8',
+                           env=dict(os.environ, MPLBACKEND='Agg', PYTHONIOENCODING='utf-8'))
         chk(f"{sid} · Python", r.stdout if r.returncode == 0 else r.stderr, e['out'])
         if not ML:
             S.append(sid); print(f"SKIP  {sid} · MATLAB (not found)"); continue
         mf = os.path.join(tmp, 'snippet.m')
-        with open(mf, 'w') as h: h.write(e['m'])
+        with open(mf, 'w', encoding='utf-8') as h: h.write(e['m'])
         r = subprocess.run([ML, '-batch', f"set(0,'DefaultFigureVisible','off'); run('{mf}')"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding='utf-8')
         chk(f"{sid} · MATLAB", r.stdout if r.returncode == 0 else r.stdout + r.stderr, e['out'])
 
 print(f"\n{len(P)} passed, {len(F)} failed, {len(S)} skipped")

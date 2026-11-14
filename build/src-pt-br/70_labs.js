@@ -1,0 +1,418 @@
+/* ==========================================================================
+   Interactive laboratories.
+   Every control changes the mathematics, not the decoration. All displayed
+   values are computed from the definitions at interaction time.
+   ========================================================================== */
+const LABS = (() => {
+  /* A label that fails to parse still renders, in KaTeX's own red, but it also
+     reaches the console so that qa.js turns red with it. Silent failure here is
+     how a broken label survives a full pass of the gates. */
+  const T = (s,d)=>{ s = String(s).replace(/(\d\.\d{2})e\+?(-?\d+)/g,'$1\\times10^{$2}');   /* F's toExponential form */
+                     try{ return katex.renderToString(s,{displayMode:!!d,throwOnError:true,strict:false}); }
+                     catch(e){ console.error('LAB: label is not valid TeX: ' + s + ' — ' + e.message);
+                               try{ return katex.renderToString(s,{displayMode:!!d,throwOnError:false,strict:false}); }
+                               catch(e2){ return s; } } };
+  /* Typeset the $...$ spans of a fragment before it reaches the DOM. Reading a
+     fragment back out of innerHTML to typeset it in place cannot work: the
+     serialiser escapes < and > inside the mathematics, KaTeX is then handed
+     &lt; and fails, and a bare < in a formula is read as a tag on the way in. */
+  const M = h => String(h).replace(/\$([^$]+)\$/g,(m,a)=>T(a,false));
+  const F = (v,d=3)=>{ if(!isFinite(v)) return '∞';
+                       if(Math.abs(v)<1e-12) return '0';   /* floating-point residue */
+                       if(Math.abs(v)<0.5*Math.pow(10,-d)) return v.toExponential(2);
+                       const r=Math.round(v*10**d)/10**d;
+                       return Object.is(r,-0)?'0':String(r); };
+  const el = (h)=>{ const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; };
+  const gcd=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };
+
+  /* =======================================================================
+     A · SIGNAL TRANSFORMATION LABORATORY            [Source: 3–4]
+     y(t) = x(a t − b) built by the definition's "shift, then scale" method.
+     ======================================================================= */
+  const A = (() => {
+    /* prototype from 4: 0 (t<−2); 1 on [−2,0]; 2 on [0,2]; 2→0 linearly on [2,4] */
+    const protos = {
+      p4: { name:'Exemplo', sup:[-2,4], yr:[-0.4,2.6],
+            f:t=> t<-2?0 : t<0?1 : t<2?2 : t<4?2*(4-t)/2 : 0,
+            crit:[-2,0,2,4] },
+      tri:{ name:'Pulso triangular', sup:[-1,1], yr:[-0.3,1.3],
+            f:t=> Math.abs(t)<=1 ? 1-Math.abs(t) : 0, crit:[-1,0,1] },
+      rect:{name:'Pulso retangular', sup:[1,3], yr:[-0.3,1.4],
+            f:t=> (t>=1&&t<=3)?1:0, crit:[1,3] }
+    };
+    let st = { proto:'p4', a:1, b:0, dt:false, stage:2 };
+    function draw(root){
+      const P = protos[st.proto];
+      const a = st.a===0 ? 1e-9 : st.a, b = st.b;
+      /* support of x(at−b): at−b ∈ [s0,s1] → t ∈ sorted((s0+b)/a,(s1+b)/a) */
+      const e1=(P.sup[0]+b)/a, e2=(P.sup[1]+b)/a;
+      const lo=Math.min(e1,e2), hi=Math.max(e1,e2);
+      const critY = P.crit.map(c=>(c+b)/a).sort((p,q)=>p-q);
+      /* The window grows to hold x, v and y whole; all three panels share it so
+         the shift and the scaling stay comparable by eye. */
+      const ends=[P.sup[0],P.sup[1],P.sup[0]+b,P.sup[1]+b];
+      if(isFinite(lo)&&isFinite(hi)&&hi-lo<40) ends.push(lo,hi);
+      const xr=[Math.min(-8,2*Math.floor((Math.min(...ends)-1)/2)),
+                Math.max(8,2*Math.ceil((Math.max(...ends)+1)/2))];
+      const ax = o => PLOT.Axes(Object.assign({w:760,h:190,xr,yr:P.yr,xlabel:st.dt?'n':'t',ylabel:'\\text{amplitude}',
+        pad:{l:44,r:26,t:16,b:34}, xtarget:9, ytarget:3},o));
+      const disc = f => { const out=[]; for(let n=Math.ceil(xr[0]);n<=xr[1];n++) out.push([n,f(n)]); return out; };
+      const A1 = ax({}); const A2 = ax({}); const A3 = ax({});
+      if(st.dt){ A1.stem(disc(P.f),{color:PLOT.COL.in}); } else { A1.curve(P.f,{color:PLOT.COL.in}); }
+      A1.note(xr[1]-0.2,P.yr[1]*0.78, st.dt?'x[n]':'x(t)',{anchor:'end',color:PLOT.COL.in,fs:15,italic:true});
+      const v = t => P.f(t-b);
+      if(st.dt){ A2.stem(disc(v),{color:PLOT.COL.mid}); } else { A2.curve(v,{color:PLOT.COL.mid}); }
+      A2.note(xr[1]-0.2,P.yr[1]*0.78, st.dt?'v[n] = x[n − b]':'v(t) = x(t − b)',{anchor:'end',color:PLOT.COL.mid,fs:15,italic:true});
+      const y = t => P.f(a*t-b);
+      if(st.dt){ A3.stem(disc(y),{color:PLOT.COL.out}); } else { A3.curve(y,{color:PLOT.COL.out}); }
+      A3.note(xr[1]-0.2,P.yr[1]*0.78, st.dt?'y[n] = x[an − b]':'y(t) = x(at − b)',{anchor:'end',color:PLOT.COL.out,fs:15,italic:true});
+      if(isFinite(lo)&&isFinite(hi)&&hi-lo<40){
+        if(st.dt){ A3.vline(lo,{color:PLOT.COL.out}); A3.vline(hi,{color:PLOT.COL.out}); }
+        else {
+          /* Each mapped critical point gets its dashed line and its exact value.
+             Values closer than a label's width alternate between two rows. */
+          const pxU = 690/(xr[1]-xr[0]), dyRow = (P.yr[1]-P.yr[0])*0.13;
+          let prev=-Infinity, row=0;
+          critY.forEach(c=>{ A3.vline(c,{color:PLOT.COL.out});
+            row = (c-prev)*pxU < 40 ? 1-row : 0; prev=c;
+            A3.note(c,P.yr[1]-row*dyRow,F(c,3),{anchor:'middle',color:PLOT.COL.out,fs:12.5}); });
+        }
+      }
+      const stages = [A1,A2,A3].slice(0, st.stage+1);
+      root.querySelector('.plots').innerHTML = stages.map(z=>z.svg()).join('');
+      root.querySelector('.ro').innerHTML = `
+        <div><dt>Ordem das operações</dt><dd>deslocar de ${F(b)} → mudar a escala por ${F(a)}</dd></div>
+        <div><dt>Suporte de y</dt><dd>${isFinite(lo)?`[${F(lo,3)}, ${F(hi,3)}]`:'—'}</dd></div>
+        <div><dt>Pontos críticos mapeados</dt><dd>${critY.map(c=>F(c,3)).join(', ')}</dd></div>
+        <div><dt>Efeito</dt><dd class="${Math.abs(a)>1?'':'okv'}">${
+          Math.abs(a)>1?'dizimação (compressão)':Math.abs(a)<1?'expansão (alongamento)':'sem mudança de escala'}${a<0?' + reflexão':''}</dd></div>`;
+      root.querySelector('.lab-eq').innerHTML =
+        T(`y(${st.dt?'n':'t'})=x\\!\\left(${F(a)}\\,${st.dt?'n':'t'}${b>=0?'-':'+'}${F(Math.abs(b))}\\right)`,true);
+      root.querySelectorAll('[data-v]').forEach(s=>{ const k=s.dataset.v;
+        const o=root.querySelector(`[data-out="${k}"]`); if(o) o.textContent=F(st[k]); });
+      root.querySelectorAll('[data-seg]').forEach(bt=>{
+        bt.setAttribute('aria-pressed', String(
+          bt.dataset.seg==='dom' ? (bt.dataset.val==='dt')===st.dt
+          : bt.dataset.seg==='proto' ? bt.dataset.val===st.proto
+          : +bt.dataset.val===st.stage));
+      });
+    }
+    return { mount(root){
+      root.innerHTML = `
+        <div class="cols c-7-5" style="gap:44px">
+          <div class="col"><div class="plots" style="display:flex;flex-direction:column;gap:6px"></div></div>
+          <div class="col stack">
+            <div class="lab-eq eq key" style="padding:14px 20px"></div>
+            <div class="ctrls one">
+              <div class="ctrl"><label>Sinal
+                <span class="seg">${Object.entries(protos).map(([k,p])=>
+                  `<button data-seg="proto" data-val="${k}">${k}</button>`).join('')}</span></label>
+                <div class="small" style="margin-top:2px">${Object.entries(protos).map(([k,p])=>`<b>${k}</b> — ${p.name}`).join(' · ')}</div></div>
+              <div class="ctrl"><label>Fator de escala a <span class="val" data-out="a">1</span></label>
+                <input type="range" data-v="a" min="-3" max="3" step="0.25" value="1"></div>
+              <div class="ctrl"><label>Deslocamento b <span class="val" data-out="b">0</span></label>
+                <input type="range" data-v="b" min="-6" max="6" step="0.5" value="0"></div>
+              <div class="ctrl"><label>Domínio
+                <span class="seg"><button data-seg="dom" data-val="ct">contínuo</button><button data-seg="dom" data-val="dt">discreto</button></span></label></div>
+              <div class="ctrl"><label>Etapa da construção
+                <span class="seg"><button data-seg="stage" data-val="0">só x</button><button data-seg="stage" data-val="1">+ deslocamento</button><button data-seg="stage" data-val="2">+ escala</button></span></label></div>
+            </div>
+            <dl class="readout ro"></dl>
+            <div class="note warn"><span class="note-h">Desloque antes de mudar a escala</span>
+              Mudar a escala primeiro dá x(at − ab), não x(at − b). Use o painel do meio para construir o
+              sinal intermediário v(t) = x(t − b). Depois mude a escala desse sinal.</div>
+          </div></div>`;
+      root.addEventListener('input', e=>{ const k=e.target.dataset.v; if(!k) return;
+        let v=parseFloat(e.target.value);
+        /* a = 0 collapses x(at − b) to the constant x(−b); the slider steps over it
+           to ±0.25 in the direction it was moving. */
+        if(k==='a' && v===0){ v = st.a>0 ? -0.25 : 0.25; e.target.value=v; }
+        st[k]=v; draw(root); });
+      root.addEventListener('click', e=>{ const b=e.target.closest('[data-seg]'); if(!b) return;
+        if(b.dataset.seg==='dom') st.dt = b.dataset.val==='dt';
+        else if(b.dataset.seg==='proto') st.proto=b.dataset.val;
+        else st.stage=+b.dataset.val;
+        draw(root); });
+      draw(root);
+    }};
+  })();
+
+  /* =======================================================================
+     B · ENERGY AND POWER CLASSIFIER                 [Source: 2–3]
+     ======================================================================= */
+  const B = (() => {
+    const items = [
+      { id:'b1', tex:'x(t)=\\begin{cases}1-|t|,&|t|\\le 1\\\\0,&\\text{c.c.}\\end{cases}', kind:'energy',
+        E:'E_\\infty=\\int_{-1}^{1}(1-|t|)^2\\,dt=2\\int_0^1(1-t)^2\\,dt=\\tfrac23<\\infty', P:'P_\\infty=\\lim_{T\\to\\infty}\\frac{1}{2T}\\cdot\\tfrac23=0',
+        why:'O pulso é nulo fora de $|t|\\le 1$, então a integral da energia é finita. Distribuir uma energia fixa por uma janela crescente leva a potência a zero.', src:'editorial (consistent with pp. 2–3)', dt:false,
+        f:t=>Math.abs(t)<=1?1-Math.abs(t):0, yr:[-0.3,1.4], xr:[-3,3] },
+      { id:'b2', tex:'x[n]=2\\cos\\!\\left(\\tfrac{\\pi n}{2}\\right)', kind:'power',
+        E:'E_\\infty=\\sum_{n=-\\infty}^{\\infty}4\\cos^2\\!\\left(\\tfrac{\\pi n}{2}\\right)\\to\\infty', P:'P_\\infty=\\lim_{N\\to\\infty}\\frac{1}{2N+1}\\sum_{n=-N}^{N}4\\cos^2\\!\\left(\\tfrac{\\pi n}{2}\\right)=\\frac{4+0+4+0}{4}=2<\\infty',
+        why:'As amostras repetem $2,0,-2,0$ indefinidamente. A soma da energia cresce sem limite, enquanto a média de $|x[n]|^2$ em um período é $2$. É um sinal de potência.', src:'editorial (consistent with pp. 2–3)', dt:true,
+        f:n=>Math.round(2*Math.cos(Math.PI*n/2)), yr:[-2.6,2.6], xr:[-8,8] },
+      { id:'b3', tex:'x[n]=\\begin{cases}0,&n<0\\\\\\left(\\tfrac12\\right)^{n},&n\\ge 0\\end{cases}', kind:'energy',
+        E:'E_\\infty=\\sum_{n=0}^{\\infty}\\left(\\tfrac14\\right)^{n}=\\frac{1}{1-\\tfrac14}=\\tfrac43<\\infty',
+        P:'P_\\infty=\\lim_{N\\to\\infty}\\frac{1}{2N+1}\\sum_{n=0}^{N}\\left(\\tfrac14\\right)^{n}=0',
+        why:'Uma soma geométrica convergente dá energia finita. Dividir uma soma limitada por $2N+1$ leva a potência a zero.',
+        src:'pp. 16–17', dt:true, f:n=>n>=0?Math.pow(0.5,n):0, yr:[-0.2,1.2], xr:[-3,10] },
+      { id:'b4', tex:'x(t)=\\begin{cases}e^{2t},&t\\le 0\\\\0,&t>0\\end{cases}', kind:'energy',
+        E:'E_\\infty=\\int_{-\\infty}^{0}e^{4t}\\,dt=\\tfrac14<\\infty',
+        P:'P_\\infty=\\lim_{T\\to\\infty}\\frac{1}{2T}\\cdot\\tfrac14=0',
+        why:'A integral bilateral converge porque a exponencial decai quando $t\\to-\\infty$.',
+        src:'p. 18', dt:false, f:t=>t<=0?Math.exp(2*t):0, yr:[-0.2,1.3], xr:[-4,2] },
+      { id:'b5', tex:'x(t)=\\begin{cases}0,&t<0\\\\1,&t\\ge 0\\end{cases}', kind:'power',
+        E:'E_\\infty=\\int_0^{\\infty}1\\,dt\\to\\infty',
+        P:'P_\\infty=\\lim_{T\\to\\infty}\\frac{1}{2T}\\int_0^{T}1\\,dt=\\lim_{T\\to\\infty}\\frac{T}{2T}=\\tfrac12',
+        why:'Metade da janela de média tem amplitude unitária, então o limite é $1/2$. Esse valor é finito e não nulo.',
+        src:'p. 7', dt:false, f:t=>t>=0?1:0, yr:[-0.3,1.4], xr:[-3,4] },
+      { id:'b6', tex:'x(t)=\\begin{cases}0,&t<0\\\\t,&t\\ge 0\\end{cases}', kind:'neither',
+        E:'E_\\infty=\\int_0^{\\infty}t^2\\,dt\\to\\infty',
+        P:'P_\\infty=\\lim_{T\\to\\infty}\\frac{1}{2T}\\int_0^{T}t^2\\,dt=\\lim_{T\\to\\infty}\\frac{T^2}{6}\\to\\infty',
+        why:'As duas grandezas divergem, então o sinal não é de energia nem de potência.',
+        src:'editorial (consistent with pp. 2–3)', dt:false, f:t=>t>=0?t:0, yr:[-0.4,4.4], xr:[-2,4] }
+    ];
+    let cur=0, picked=null, revealed=false;
+    function draw(root){
+      const it = items[cur];
+      const ax = PLOT.Axes({w:640,h:250,xr:it.xr,yr:it.yr,xlabel:it.dt?'n':'t',ylabel:it.dt?'x[n]':'x(t)',pad:{l:46,r:24,t:18,b:36},xtarget:8,ytarget:4});
+      if(it.dt){ const p=[]; for(let n=Math.ceil(it.xr[0]);n<=it.xr[1];n++) p.push([n,it.f(n)]); ax.stem(p,{color:PLOT.COL.in}); }
+      else ax.curve(it.f,{color:PLOT.COL.in});
+      root.querySelector('.plots').innerHTML = ax.svg();
+      root.querySelector('.sig').innerHTML = T(it.tex,true);
+      root.querySelector('.srcref').textContent = 'ref '+it.src+'';
+      root.querySelectorAll('[data-cls]').forEach(b=>{
+        b.className='opt'+(picked? (b.dataset.cls===it.kind?' correct':(b.dataset.cls===picked?' wrong':'')) +' locked':'');
+        b.disabled = !!picked; });
+      root.querySelector('.verdict').innerHTML = picked ?
+        M(`<div class="fb ${picked===it.kind?'good':'bad'}">${picked===it.kind?'Correto: este':'Incorreto. Este'}
+          ${it.kind==='neither'?'<b>não</b> é um sinal de energia nem de potência'
+          :(it.kind==='energy'?'é um sinal de <b>energia</b>':'é um sinal de <b>potência</b>')}. ${it.why}</div>`) : '';
+      root.querySelector('.work').innerHTML = revealed ? M(`
+        <div class="eq"><span class="eq-label">Energia</span>${T(it.E,true)}</div>
+        <div class="eq"><span class="eq-label">Potência</span>${T(it.P,true)}</div>
+        <div class="note ok"><span class="note-h">Conclusão</span>${
+          it.kind==='energy'?'$E_\\infty<\\infty$ e $P_\\infty=0$ ⇒ sinal de energia.'
+          :it.kind==='power'?'$E_\\infty\\to\\infty$ e $0<P_\\infty<\\infty$ ⇒ sinal de potência.'
+          :'$E_\\infty\\to\\infty$ e $P_\\infty\\to\\infty$ ⇒ nem energia nem potência.'}</div>`) : '';
+      root.querySelector('[data-reveal]').textContent = revealed?'Ocultar o cálculo':'Mostrar o cálculo';
+      root.querySelector('.counter').textContent = (cur+1)+' / '+items.length;
+    }
+    return { mount(root){
+      root.innerHTML = M(`
+        <div class="cols c-6-6" style="gap:44px">
+          <div class="col stack">
+            <div class="sig eq key"></div>
+            <div class="plots"></div>
+            <div class="verdict"></div>
+            <div class="small srcref instr-inline" data-instr></div>
+          </div>
+          <div class="col stack">
+            <p class="eyebrow"><span class="tick"></span>Classifique antes de calcular</p>
+            <div class="opts">
+              <button class="opt" data-cls="energy"><span class="k">A</span><span>Sinal de energia — $E_\\infty\\lt\\infty$, $P_\\infty=0$</span></button>
+              <button class="opt" data-cls="power"><span class="k">B</span><span>Sinal de potência — $E_\\infty\\to\\infty$, $0\\lt P_\\infty\\lt\\infty$</span></button>
+              <button class="opt" data-cls="neither"><span class="k">C</span><span>Nenhum dos dois</span></button>
+            </div>
+            <div class="work stack"></div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button class="btn" data-reveal>Mostrar o cálculo</button>
+              <button class="btn" data-nav="-1">Anterior</button>
+              <button class="btn primary" data-nav="1">Próximo sinal</button>
+              <span class="small counter"></span>
+            </div>
+          </div></div>`);
+      root.addEventListener('click', e=>{
+        /* the verdict and the calculation are built on demand, so the scene is
+           fitted again each time they change its height */
+        const c=e.target.closest('[data-cls]'); if(c && !picked){ picked=c.dataset.cls; draw(root); RENDER.fit(); return; }
+        if(e.target.closest('[data-reveal]')){ revealed=!revealed; draw(root); RENDER.fit(); return; }
+        const n=e.target.closest('[data-nav]');
+        if(n){ cur=(cur+ +n.dataset.nav + items.length)%items.length; picked=null; revealed=false; draw(root); RENDER.fit(); }
+      });
+      draw(root);
+    }};
+  })();
+
+  /* =======================================================================
+     C · PERIODICITY EXPLORER                        [Source: 5, 8, 10]
+     ω₀ is entered as a rational multiple of π so the rationality test is exact.
+     ======================================================================= */
+  const C = (() => {
+    let st = { p:1, q:2, th:0, dt:true };
+    function draw(root){
+      const w0 = Math.PI*st.p/st.q, th = st.th*Math.PI/4;
+      /* DT: N = 2πk/ω0 = 2q k / p  → smallest integer N */
+      const g = gcd(2*st.q, st.p);
+      const N0 = (2*st.q)/g, kmin = st.p/g;
+      const T0 = 2*Math.PI/w0;
+      const xr = st.dt? [-2, 34] : [-1, 26];
+      const ao = {w:660,h:250,xr,yr:[-1.35,1.35],xlabel:st.dt?'n':'t',ylabel:st.dt?'x[n]':'x(t)',
+        pad:{l:46,r:26,t:20,b:36},xtarget:10,ytarget:3};
+      /* projector mode: the larger axis name, a fixed drop under the zero line,
+         lands on a negative stem; it is set under the data area instead */
+      const LS = PLOT.labelScale();
+      if(LS > 1){
+        const D = 26*LS; ao.pad = Object.assign({}, ao.pad, {b: Math.max(36, D + 0.42*26*LS + 2)});
+        const t = PLOT.Axes(Object.assign({}, ao, {xnameDrop:0}));
+        ao.xnameDrop = D + t.y0 - t.sy(0);
+      }
+      const ax = PLOT.Axes(ao);
+      if(st.dt){
+        const pts=[]; for(let n=Math.ceil(xr[0]);n<=xr[1];n++) pts.push([n,Math.cos(w0*n+th)]);
+        ax.stem(pts,{color:PLOT.COL.in});
+        ax.curve(t=>Math.cos(w0*t+th),{color:PLOT.COL.in,width:1,dash:'3 5',opacity:.45});
+        if(isFinite(N0)&&N0<=xr[1]-2){ ax.span(2,2+N0,1.22,`N₀ = ${N0}`,{color:PLOT.COL.coral});
+          ax.vline(2,{color:PLOT.COL.coral}); ax.vline(2+N0,{color:PLOT.COL.coral}); }
+      } else {
+        ax.curve(t=>Math.cos(w0*t+th),{color:PLOT.COL.in});
+        if(T0<=xr[1]-1){ ax.span(1,1+T0,1.22,`T₀ = ${F(T0,3)}`,{color:PLOT.COL.coral});
+          ax.vline(1,{color:PLOT.COL.coral}); ax.vline(1+T0,{color:PLOT.COL.coral}); }
+      }
+      root.querySelector('.plots').innerHTML = ax.svg();
+      root.querySelector('.lab-eq').innerHTML =
+        T(st.dt? `x[n]=\\cos\\!\\left(\\tfrac{${st.p}\\pi}{${st.q}}n+\\tfrac{${st.th}\\pi}{4}\\right)`
+               : `x(t)=\\cos\\!\\left(\\tfrac{${st.p}\\pi}{${st.q}}t+\\tfrac{${st.th}\\pi}{4}\\right)`, true);
+      root.querySelector('.derive').innerHTML = M(st.dt ? `
+        <div class="eq"><span class="eq-label">Condição de periodicidade</span>${T(`N=\\frac{2\\pi}{\\omega_0}k=\\frac{2\\pi}{\\tfrac{${st.p}\\pi}{${st.q}}}k=\\frac{${2*st.q}}{${st.p}}k`,true)}</div>
+        <div class="note ${'ok'}"><span class="note-h">Teste de racionalidade</span>
+          ${T(`\\frac{\\omega_0}{2\\pi}=\\frac{${st.p}}{${2*st.q}}\\in\\mathbb{Q}`,false)}. Os valores dos controles tornam essa razão racional, então o
+          cosseno de tempo discreto é periódico. Escolha o menor $k$ que torna $N$ inteiro.
+          Aqui ${T(`k=${kmin}`,false)}, o que dá ${T(`N_0=${N0}`,false)}.</div>`
+        : `<div class="eq"><span class="eq-label">Período fundamental</span>${T(`T_0=\\frac{2\\pi}{\\omega_0}=\\frac{2\\pi}{\\tfrac{${st.p}\\pi}{${st.q}}}=\\frac{${2*st.q}}{${st.p}}=${F(T0,4)}`,true)}</div>
+           <div class="note ok"><span class="note-h">Em tempo contínuo não há teste de racionalidade</span>
+             Toda senoide de tempo contínuo com $\\omega_0\\neq0$ é periódica. Calcule o período diretamente por $T_0=2\\pi/\\omega_0$.</div>`);
+      root.querySelector('.ro').innerHTML = st.dt ? `
+        <div><dt>ω₀ (rad/amostra)</dt><dd>${F(w0,4)}</dd></div>
+        <div><dt>ω₀ / 2π</dt><dd>${(()=>{const g2=gcd(st.p,2*st.q);return (st.p/g2)+' / '+((2*st.q)/g2);})()}</dd></div>
+        <div><dt>Menor k</dt><dd>${kmin}</dd></div>
+        <div><dt>Período fundamental N₀</dt><dd class="okv">${N0}</dd></div>`
+        : `<div><dt>ω₀ (rad/s)</dt><dd>${F(w0,4)}</dd></div>
+           <div><dt>Período fundamental T₀</dt><dd class="okv">${F(T0,4)} s</dd></div>
+           <div><dt>Frequência fundamental</dt><dd>${F(1/T0,4)} Hz</dd></div>
+           <div><dt>Fase θ</dt><dd>${st.th}π/4</dd></div>`;
+      root.querySelectorAll('[data-out]').forEach(o=>{ o.textContent = String(st[o.dataset.out]); });
+      root.querySelectorAll('[data-seg=dom]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.val==='dt')===st.dt)));
+      root.querySelector('.aper').innerHTML = st.dt ? M(`<div class="note warn">
+        <span class="note-h">Contraexemplo com frequência irracional</span>
+        Tome $\\omega_0=1$ rad/amostra. Então $\\omega_0/2\\pi=1/(2\\pi)\\notin\\mathbb{Q}$, e nenhum inteiro $N$ satisfaz
+        $\\omega_0N=2\\pi k$. A sequência nunca se repete. Os controles usam apenas múltiplos racionais de $\\pi$ e por isso
+        não produzem esse caso. A periodicidade em tempo discreto depende do número $\\omega_0/2\\pi$, não da forma do gráfico.</div>`):'';
+    }
+    return { mount(root){
+      root.innerHTML=`
+        <div class="cols c-7-5" style="gap:44px">
+          <div class="col stack">
+            <div class="lab-eq eq key" style="padding:14px 20px"></div>
+            <div class="plots"></div>
+            <dl class="readout ro"></dl>
+          </div>
+          <div class="col stack">
+            <div class="ctrls one">
+              <div class="ctrl"><label>Domínio <span class="seg">
+                <button data-seg="dom" data-val="ct">contínuo</button>
+                <button data-seg="dom" data-val="dt">discreto</button></span></label></div>
+              <div class="ctrl"><label>Numerador p de ω₀ <span class="val" data-out="p">1</span></label>
+                <input type="range" data-v="p" min="1" max="12" step="1" value="1"></div>
+              <div class="ctrl"><label>Denominador q de ω₀ <span class="val" data-out="q">2</span></label>
+                <input type="range" data-v="q" min="1" max="12" step="1" value="2"></div>
+              <div class="ctrl"><label>Fase θ (em unidades de π/4) <span class="val" data-out="th">0</span></label>
+                <input type="range" data-v="th" min="0" max="8" step="1" value="0"></div>
+            </div>
+            <div class="derive stack"></div>
+            <div class="aper"></div>
+          </div></div>`;
+      root.addEventListener('input',e=>{ const k=e.target.dataset.v; if(!k) return;
+        st[k]=parseInt(e.target.value,10); draw(root); });
+      root.addEventListener('click',e=>{ const b=e.target.closest('[data-seg=dom]'); if(!b) return;
+        st.dt = b.dataset.val==='dt'; draw(root); });
+      draw(root);
+    }};
+  })();
+
+  /* =======================================================================
+     D · SYSTEM PROPERTY CHECKER                     [Source: 11–14, 21]
+     ======================================================================= */
+  const D = (() => {
+    /* Each property is answered yes or no before its proof or counterexample
+       opens. The six answers sit in a list on the left; the right column shows
+       the criterion and, once answered, the argument for the chosen property. */
+    let cur=0, pick={}, sel='mem', shown=false;
+    function draw(root){
+      const s = CONTENT.SYSTEMS[cur];
+      /* the system under test as a block: its rule inside, input and output on the wires */
+      const dt = /\[n\]/.test(s.tex), rhs = s.tex.slice(s.tex.indexOf('=')+1);
+      root.querySelector('.sys').innerHTML = PLOT.blocks({w:640,h:92,items:[
+        {t:'arrow',x1:14,y1:50,x2:150,y2:50},{t:'box',x:150,y:10,w:340,h:76,label:rhs,tex:true,fs:19},
+        {t:'arrow',x1:490,y1:50,x2:626,y2:50},
+        {t:'text',x:78,y:34,label:dt?'x[n]':'x(t)',tex:true,fs:19},{t:'text',x:560,y:34,label:dt?'y[n]':'y(t)',tex:true,fs:19}]});
+      root.querySelector('.srcref').textContent = 'ref '+s.src+'';
+      root.querySelector('.plist').innerHTML = CONTENT.PROPS.map(p=>{
+        const r = s.p[p.k], a = pick[p.k], done = a!==undefined || shown;
+        const opt = (v,k,lab)=>`<button class="opt${done ? (v===r.v?' correct':(a===v?' wrong':''))+' locked' : ''}"
+          data-pick="${v?'yes':'no'}" data-k="${p.k}"${done?' disabled':''}><span class="k">${k}</span><span>${lab}</span></button>`;
+        return `<div class="prow${p.k===sel?' on':''}">
+          <button class="pname" data-prop="${p.k}">${p.name}</button>
+          ${opt(true,'A','Sim')}${opt(false,'B','Não')}</div>`;
+      }).join('');
+      const p = CONTENT.PROPS.find(q=>q.k===sel), r = s.p[sel], done = pick[sel]!==undefined || shown;
+      root.querySelector('.detail').innerHTML = M(`
+        <div class="note def"><span class="note-h">Critério · ${p.name}</span>${p.crit}</div>
+        ${done ? `<div class="note ${r.v?'ok':'err'}"><span class="note-h">${r.v?'Demonstração':'Contraexemplo'}</span>${r.arg}</div>`
+               : `<div class="note warn"><span class="note-h">Preveja primeiro</span>Responda sim ou não para “${p.name}”. ${r.v?'A demonstração aparece':'O contraexemplo aparece'} depois da sua resposta.</div>`}`);
+      const n = Object.keys(pick).length, ok = Object.keys(pick).filter(k=>pick[k]===s.p[k].v).length;
+      root.querySelector('.ro').innerHTML = `
+        <div><dt>Respondidas</dt><dd>${n} de 6</dd></div>
+        <div><dt>Corretas</dt><dd class="${n&&ok===n?'okv':''}">${ok} de ${n}</dd></div>`;
+      root.querySelector('[data-reveal]').textContent = shown ? 'Ocultar as respostas' : 'Mostrar todas as respostas';
+      root.querySelector('.counter').textContent = (cur+1)+' / '+CONTENT.SYSTEMS.length;
+    }
+    return { mount(root){
+      root.innerHTML=`
+        <div class="cols c-6-6" style="gap:44px">
+          <div class="col stack">
+            <div class="sys"></div>
+            <div class="plist"></div>
+            <dl class="readout ro"></dl>
+            <div class="small srcref instr-inline" data-instr></div>
+            <div class="dnav">
+              <button class="btn" data-reveal>Mostrar todas as respostas</button>
+              <button class="btn" data-nav="-1">Anterior</button>
+              <button class="btn primary" data-nav="1">Próximo sistema</button>
+              <span class="small counter"></span></div>
+          </div>
+          <div class="col stack">
+            <div class="detail derive stack"></div>
+            <div class="aper">${M(`<div class="note warn"><span class="note-h">Método</span>
+              Para estabelecer uma propriedade, aplique a definição a toda entrada admissível. Para refutá-la,
+              dê um contraexemplo explícito. Exemplos que passam em um teste não provam que a propriedade vale.</div>`)}</div>
+          </div>
+        </div>`;
+      root.addEventListener('click',e=>{
+        const b=e.target.closest('[data-pick]');
+        /* an answer opens an argument, so the scene is fitted again after each change */
+        if(b){ if(pick[b.dataset.k]===undefined && !shown){ pick[b.dataset.k] = b.dataset.pick==='yes'; sel=b.dataset.k; draw(root); RENDER.fit(); } return; }
+        const p=e.target.closest('[data-prop]'); if(p){ sel=p.dataset.prop; draw(root); RENDER.fit(); return; }
+        if(e.target.closest('[data-reveal]')){ shown=!shown; draw(root); RENDER.fit(); return; }
+        const n=e.target.closest('[data-nav]');
+        if(n){ cur=(cur+ +n.dataset.nav + CONTENT.SYSTEMS.length)%CONTENT.SYSTEMS.length; pick={}; sel='mem'; shown=false; draw(root); RENDER.fit(); }
+      });
+      draw(root);
+    }};
+  })();
+
+  /* A module laboratory lives in its own file, build/src/7N_labs_mM.js, and
+     registers itself against this object rather than being written in here, so
+     that two modules never edit the same file. The kit below is what such a
+     file needs; it takes no copy of its own.
+
+       Object.assign(LABS, (function(){
+         const T = LABS.KIT.T, M = LABS.KIT.M, fmt = LABS.KIT.F,
+               el = LABS.KIT.el, gcd = LABS.KIT.gcd;
+         return { F: { mount(root){ } }, G: { mount(root){ } } };
+       })());
+
+     Note the alias. The number formatter is F in this file, and F is also the
+     id of a laboratory. In a new file it is fmt, so that the laboratory keeps
+     the letter. */
+  return { A, B, C, D, KIT:{ T, M, F, el, gcd } };
+})();

@@ -68,5 +68,14 @@ pw.chromium.launch = async (opts = {}) => {
   }
 };
 
+/* ARTIFACT names another file in dist/ for the gates to open in place of
+   Signals_and_Systems.html, such as Sinais_e_Sistemas.html for the pt-BR
+   edition; the gates themselves stay untouched. */
+if (process.env.ARTIFACT) {
+  const resolve0 = path.resolve, NAME = 'Signals_and_Systems.html';
+  path.resolve = (...a) => { const r = resolve0(...a);
+    return r.endsWith(path.join('dist', NAME)) ? r.slice(0, -NAME.length) + process.env.ARTIFACT : r; };
+}
+
 process.argv.splice(1, 1);                       // the target sees itself as argv[1]
 require(path.resolve(process.cwd(), target));

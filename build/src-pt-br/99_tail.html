@@ -1,0 +1,57 @@
+<script>
+/* ---------- assemble the scene list from the content modules ---------- */
+(function(){
+  /* Every teaching module closes with its practice questions. The scene
+     objects carry their module id, so the contents rail and the module list
+     need no separate entry. */
+  const SCENES = [].concat(
+    window.SCENES_M0||[],
+    window.SCENES_M1||[], window.DRILL_M1||[],
+    window.SCENES_M2||[], window.DRILL_M2||[],
+    window.SCENES_M3||[], window.DRILL_M3||[],
+    window.SCENES_M4||[], window.DRILL_M4||[],
+    window.SCENES_M5||[], window.DRILL_M5||[],
+    window.SCENES_M6||[], window.DRILL_M6||[],
+    window.SCENES_M7||[], window.DRILL_M7||[],
+    window.SCENES_END||[]
+  );
+
+  /* glossary + conventions + help panels */
+  const gh = document.getElementById('glosshost');
+  gh.innerHTML = Object.entries(CONTENT.GLOSS).map(([k,v])=>
+    `<div class="gitem" id="g-${k}"><div class="gs">${RENDER.tex(v.s, false)}</div>
+      <div class="gd">${RENDER.md(v.d)}${v.go?` <a data-act="goto" data-id="${v.go}">ir para a definição →</a>`:''}</div></div>`).join('');
+  document.getElementById('convhost').innerHTML = [
+    ['CTFT', CONTENT.META.conventions.ctft],
+    ['DTFT', CONTENT.META.conventions.dtft]
+  ].map(([n,t])=>`<div class="gitem"><div class="gs"><span class="eq-label">${n}</span></div>
+      <div class="gd">${RENDER.tex(t,false)}</div></div>`).join('')
+    + `<div class="gitem"><div class="gs"><span class="eq-label">sinc</span></div><div class="gd">${RENDER.md(CONTENT.META.conventions.sinc)}</div></div>`
+    + `<div class="gitem"><div class="gs"><span class="eq-label">energia</span></div><div class="gd">${RENDER.md(CONTENT.META.conventions.energy)}</div></div>`;
+  document.getElementById('helphost').innerHTML = [
+    ['→ / espaço','Avança uma etapa da cena; no fim, vai para a próxima cena'],
+    ['←','Volta uma etapa da cena; no início, vai para a cena anterior'],
+    ['↑ / ↓','Cena anterior / próxima, sem passar pelas etapas'],
+    ['Home / End','Primeira / última cena'],
+    ['M','Sumário completo'],['/ ou F','Busca no texto'],['G','Glossário de notação'],
+    ['S','Mostra ou oculta a barra do sumário'],
+    ['P','Laser: desligado, o ponto vermelho, o ponto que deixa tinta'],
+    ['T','Com a tinta ligada: deixa a tinta sumir sozinha, ou a mantém até ser apagada'],
+    ['C','Apaga a tinta agora; mudar de cena também apaga'],
+    ['W','Um quadro na tela inteira para escrever, em papel liso, quadriculado ou pautado, com laser próprio; nele C apaga, Z desfaz, Selecionar circula traços para recortar, copiar, colar ou mover, W ou Esc fecha'],
+    ['D','Claro ⇄ escuro'],
+    ['Esc','Fecha qualquer painel']
+  ].map(([k,d])=>`<div class="gitem"><div class="gs"><kbd>${k}</kbd></div><div class="gd">${d}</div></div>`).join('');
+
+  /* Addresses and textbook anchors are derived from the single declaration in
+     `89_sections.js` and hung on the scene objects here, before anything reads
+     them. The chapter view it returns is what the contents surfaces render. */
+  const CHAPTERS = window.applyNumbering(SCENES);
+
+  APP.init({ scenes:SCENES, modules:CONTENT.MODULES, chapters:CHAPTERS, render:RENDER.draw });
+  APP.wireSearch();
+  RENDER.draw();
+})();
+</script>
+</body>
+</html>
