@@ -47,7 +47,7 @@ rasterizar páginas de PDF (não há `pdftoppm`).
 | Módulo 6 (`87`, `97`, `73_code`, `73_labs*`) | traduzido (2026-11-30) |
 | Módulo 7 (`88`, `98`, `74_code`, `74_labs*`) | traduzido (2026-11-30) |
 | Notas, capítulos 4–7 e Apêndice A (`c4.js` … `c7.js`, `ca.js`) | traduzidas (2026-11-30) |
-| Caderno do aluno e formulário (`notes/editions.js pt-br`) | gerados em pt-BR; PDFs ainda não impressos |
+| Caderno do aluno e formulário (`notes/editions.js pt-br`) | gerados em pt-BR; PDFs impressos (2026-12-01) |
 
 Verificações na edição pt-BR (2026-11-13): mathscan 0/526; seccheck sem problemas (525 com endereço,
 489 com âncora); qa 0 erros, 0 estouros, 16 densas (15 no original; nova: `m2-stable`, legível);
@@ -60,8 +60,15 @@ Verificações após M4–M7 (2026-11-30): mathscan 0/526; seccheck sem problema
 laboratórios de M4–M7 são iguais às do original; D e O mostram `arguments=0` e a busca dá 1 resultado
 porque o próprio teste procura palavras em inglês); labwalk --smoke sem problemas (102 estados);
 textclash 2 colisões, ambas no Módulo 1 (`m1-shift`, `m1-shift-dt`, rótulo "atraso: …"), anteriores a
-M4–M7 e legíveis na captura; code_check Python 142/142 (MATLAB não verificado). PDFs: não impressos
-(a impressão foi interrompida por falta de memória).
+M4–M7 e legíveis na captura; code_check Python 142/142 (MATLAB não verificado).
+
+PDFs pt-BR (2026-12-01): Notas de Aula 297 páginas (286 no inglês), Caderno do Aluno 96 (96),
+Formulário 14 (14); 0 erros de KaTeX, nenhum erro de página, 414/7/12 referências de página; `pdftotext`
+sem par `$…$`, sem macro TeX solta e sem página quase vazia; texto dentro das mesmas margens do inglês;
+todas as páginas vistas em imagem. A frase de abertura da Parte 1 do formulário foi encurtada para
+uma linha, senão o quadro da DTFT ia sozinho para uma página nova. Miniaturas `wb_*_pt.jpg` e
+`fr_*_pt.jpg` (mesmas páginas do inglês: caderno p. 8, formulário p. 3) ligadas em
+`web/index-pt-br.html`; `SKIP_PYODIDE=1 node web/build-site.js pt-br` monta o site com os 3 PDFs.
 
 A tradução de M4–M7 foi feita por agentes em paralelo, linha por linha, com um verificador estrutural
 (código fora das strings idêntico, matemática idêntica, mesmas tags HTML, mesmo número de linhas).
@@ -71,9 +78,6 @@ virou “harmônica” em todo o curso, como no livro.
 
 ## Pendências
 
-- Imprimir os PDFs pt-BR (`topdf.js pt-br`), passar `pdftotext` página a página, conferir imagens, e
-  gerar as miniaturas `wb_*_pt.jpg` e `fr_*_pt.jpg` para a capa (`web/index-pt-br.html` ainda usa as
-  miniaturas em inglês do caderno e do formulário).
 - Revisão humana do português dos Módulos 4–7 (feita por agentes, sem revisão humana).
 - `build/src-pt-br/PROBLEMAS-NO-ORIGINAL.md`: 140 possíveis problemas no original relatados pelos
   agentes, sem verificação. Conferir antes de abrir a issue.

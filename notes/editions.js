@@ -179,7 +179,7 @@ const B = [
  {t:'p', text:'${T('Part 1 states the conventions and the two transform pairs. Part 2 is the summary of formulas, in the order the course establishes them. Part 3 defines every symbol. Nothing here is derived: where a result needs an argument, the argument is in the lecture notes chapter named beside it.','A Parte 1 enuncia as convenções e os dois pares de transformadas. A Parte 2 é o resumo das fórmulas, na ordem em que o curso as estabelece. A Parte 3 define cada símbolo. Nada aqui é deduzido: quando um resultado precisa de um argumento, o argumento está no capítulo das notas de aula indicado ao lado.')}'},
  {t:'page'},
  {t:'h1', num:'${T('PART 1','PARTE 1')}', text:'${T('Conventions','Convenções')}'},
- {t:'p', lead:true, text:'${T('These hold everywhere in the course, without local variation. Where a result depends on one of them, it is restated at that point rather than assumed.','Valem em todo o curso, sem variação local. Quando um resultado depende de uma delas, ela é repetida naquele ponto em vez de ser pressuposta.')}'},
+ {t:'p', lead:true, text:'${T('These hold everywhere in the course, without local variation. Where a result depends on one of them, it is restated at that point rather than assumed.','Valem no curso inteiro, sem variação local; o resultado que depende de uma delas a repete ali.')}'},
  {t:'table', head:['${T('Convention','Convenção')}','${T('Statement','Enunciado')}'], rows:${PT ? `[
    ['Energia e potência','Normalizadas: a resistência é tomada como $1\\\\ \\\\Omega$, então a potência instantânea é $|x|^{2}$ e a energia é sua integral ou soma.'],
    ['Unidade imaginária','$j$, com $j^{2}=-1$.'],
