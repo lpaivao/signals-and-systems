@@ -142,7 +142,7 @@ ${trace(sy,['#8AD6E0','#6FC3CF'],1,.55,.45)}
        <table class="cl-hist"><tr><th>Versão</th><th>Data</th><th>Alterações</th></tr>${
          window.DOC_HISTORY.map(([v,d,c])=>`<tr><td>${md(v)}</td><td>${md(d)}</td><td>${md(c)}</td></tr>`).join('')}</table>
        <p>© 2026 <a href="https://huguryildiz.com/">huguryildiz.com</a> · Conteúdo do curso: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a></p>
-       <p>Tradução para o português do Brasil, feita a partir do original em inglês e distribuída sob a mesma licença. O autor do original não revisou nem endossa esta tradução. Os capítulos 4 a 7 e o Apêndice A ainda estão em inglês.</p></div>`,
+       <p>Tradução para o português do Brasil, feita a partir do original em inglês e distribuída sob a mesma licença. O autor do original não revisou nem endossa esta tradução.</p></div>`,
     /* A numbered heading opens a chapter: its key is the last word of `num`
        (CHAPTER 1 -> 1, APPENDIX A -> A), its id is `ch-<key>`, and the figure
        and table counters restart. A numbered h2 gets the id `sec-<num>`. The

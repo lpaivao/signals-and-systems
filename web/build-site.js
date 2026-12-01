@@ -275,9 +275,11 @@ fs.writeFileSync(path.join(SITE, ARTIFACT), art);
 log('  · ' + ARTIFACT + '  ' + (art.length / 1048576).toFixed(2) + ' MB  (sanitised)');
 
 if (PT) {
-  /* The pt-BR site publishes the PDFs only: the translated notes, and the two
-     documents that are still in English, as tracked deliverables. */
+  /* The pt-BR site publishes the PDFs only: the translated notes, workbook and
+     formula reference, as tracked deliverables. */
   copy(path.join(DIST, 'Notas_de_Aula.pdf'), 'Notas_de_Aula.pdf');
+  copy(path.join(DIST, 'Caderno_do_Aluno.pdf'), 'Caderno_do_Aluno.pdf');
+  copy(path.join(DIST, 'Formulario.pdf'), 'Formulario.pdf');
 } else {
 copy(path.join(DIST, 'Lecture_Notes.html'), 'Lecture_Notes.html');
 copy(path.join(DIST, 'Student_Workbook.html'), 'Student_Workbook.html');
@@ -286,9 +288,9 @@ copy(path.join(DIST, 'Formula_Reference.html'), 'Formula_Reference.html');
 /* The lecture notes, student workbook and formula reference PDFs are published
    as tracked deliverables. The instructor edition remains local. */
 copy(path.join(DIST, 'Lecture_Notes.pdf'), 'Lecture_Notes.pdf');
-}
 copy(path.join(DIST, 'Student_Workbook.pdf'), 'Student_Workbook.pdf');
 copy(path.join(DIST, 'Formula_Reference.pdf'), 'Formula_Reference.pdf');
+}
 
 /* The cover page, its backdrop, Figure 1, and the cover and inside page of
    each PDF, rendered from the PDFs themselves. The label over each download

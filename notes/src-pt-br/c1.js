@@ -701,7 +701,7 @@ window.C1 = [
   a.vline(1,{color:C.coral,opacity:.7}); a.span(0,1,1.45,'T_0=1',{color:C.coral,tex:true});
   a.note(1.5,1.45,'k=1',{anchor:'end',color:C.in,fs:12,tex:true}); a.note(1.72,1.45,'k=2',{anchor:'end',color:C.h,fs:12,tex:true}); a.note(1.94,1.45,'k=3',{anchor:'end',color:C.out,fs:12,tex:true});
   return a.svg();},
- cap:'Os harmônicos $k=1$ (tracejado), $k=2$ e $k=3$ com $T_0=1$. O $k$-ésimo faz $k$ ciclos completos em $T_0$, então todos recomeçam juntos em $t=T_0$.'},
+ cap:'As harmônicas $k=1$ (tracejado), $k=2$ e $k=3$ com $T_0=1$. A $k$-ésima faz $k$ ciclos completos em $T_0$, então todas recomeçam juntas em $t=T_0$.'},
 {t:'p', text:'Em tempo discreto, a família de período $N$ usa as frequências $k\\,2\\pi/N$. Somar $N$ ao índice soma $2\\pi$ à frequência, o que não muda nada:'},
 {t:'eq', tex:'\\begin{aligned}\\phi_k[n]&=e^{jk(2\\pi/N)n},\\\\\\phi_{k+N}[n]&=e^{jk(2\\pi/N)n}\\,e^{jN(2\\pi/N)n}=\\phi_k[n]\\,\\underbrace{e^{j2\\pi n}}_{1}=\\phi_k[n].\\end{aligned}'},
 {t:'p', text:'Assim, só $N$ membros são diferentes, por exemplo $k=0,1,\\dots,N-1$. Com $N=6$, $\\phi_{-1}[n]=\\phi_{-1+6}[n]=\\phi_5[n]$.'},
@@ -728,14 +728,14 @@ window.C1 = [
   cap:'$\\alpha=-0.5$: as somas parciais oscilam acima e abaixo de $1/(1+0.5)=2/3$.'}
 ]},
 
-{t:'h3', text:'Soma de um harmônico ao longo de um período'},
-{t:'p', text:'A soma geométrica finita dá um resultado que o Capítulo 4 usa para obter os coeficientes da série de Fourier. Some um harmônico de tempo discreto ao longo de um período. Seus termos formam uma soma geométrica de razão $\\alpha=e^{jk2\\pi/N}$:'},
+{t:'h3', text:'Soma de uma harmônica ao longo de um período'},
+{t:'p', text:'A soma geométrica finita dá um resultado que o Capítulo 4 usa para obter os coeficientes da série de Fourier. Some uma harmônica de tempo discreto ao longo de um período. Seus termos formam uma soma geométrica de razão $\\alpha=e^{jk2\\pi/N}$:'},
 {t:'eq', tex:'\\sum_{n=0}^{N-1}e^{jk(2\\pi/N)n}=\\sum_{n=0}^{N-1}\\alpha^{n},\\qquad\\alpha=e^{jk2\\pi/N}.'},
 {t:'p', text:'Se $k$ não é múltiplo de $N$, então $k2\\pi/N$ não é um número inteiro de voltas, logo $\\alpha\\neq1$. Use a soma finita e observe que $\\alpha^{N}=e^{jk2\\pi}=1$:'},
 {t:'eq', tex:'\\sum_{n=0}^{N-1}\\alpha^{n}=\\frac{1-\\alpha^{N}}{1-\\alpha}=\\frac{1-e^{jk2\\pi}}{1-\\alpha}=\\frac{1-1}{1-\\alpha}=0.'},
 {t:'p', text:'Se $k$ é múltiplo de $N$, então $\\alpha=1$ e os $N$ termos valem 1, logo a soma é $N$.'},
-{t:'eqbox', cap:'Um harmônico ao longo de um período', big:true, tex:'\\sum_{n=0}^{N-1}e^{jk(2\\pi/N)n}=\\begin{cases}N,&k=0,\\pm N,\\pm2N,\\dots\\\\0,&\\text{caso contrário}\\end{cases}'},
-{t:'p', text:'Por exemplo, com $N=4$ e $k=1$, os termos $e^{j\\pi n/2}$ para $n=0,1,2,3$ são $1,\\,j,\\,-1,\\,-j$, e somam $0$. Na circunferência unitária, os termos de um harmônico com $k$ não múltiplo de $N$ ficam distribuídos de modo uniforme, então se equilibram em torno da origem.'},
+{t:'eqbox', cap:'Uma harmônica ao longo de um período', big:true, tex:'\\sum_{n=0}^{N-1}e^{jk(2\\pi/N)n}=\\begin{cases}N,&k=0,\\pm N,\\pm2N,\\dots\\\\0,&\\text{caso contrário}\\end{cases}'},
+{t:'p', text:'Por exemplo, com $N=4$ e $k=1$, os termos $e^{j\\pi n/2}$ para $n=0,1,2,3$ são $1,\\,j,\\,-1,\\,-j$, e somam $0$. Na circunferência unitária, os termos de uma harmônica com $k$ não múltiplo de $N$ ficam distribuídos de modo uniforme, então se equilibram em torno da origem.'},
 {t:'figrow', items:[
  circleTerms(0,6,'$N=6$, $k=0$: os seis termos estão em $1$, e a soma é $6$.'),
  circleTerms(1,6,'$N=6$, $k=1$: os seis termos $e^{j\\pi n/3}$ ficam distribuídos de modo uniforme na circunferência, e a soma é $0$.')
@@ -795,7 +795,7 @@ window.C1 = [
 {t:'eq', tex:'\\begin{aligned}P_\\infty&=\\frac{1}{T_0}\\int_{0}^{T_0}A^{2}\\Bigl(\\frac{2t}{T_0}-1\\Bigr)^{2}\\d t=\\frac{A^{2}}{T_0}\\cdot\\frac{T_0}{2}\\int_{-1}^{1}s^{2}\\,\\d s\\\\&=\\frac{A^{2}}{2}\\left[\\frac{s^{3}}{3}\\right]_{-1}^{1}=\\frac{A^{2}}{2}\\cdot\\frac{2}{3}=\\frac{A^{2}}{3}.\\end{aligned}'},
 {t:'p', text:'Para a onda triangular, tome a média no período $[-T_0/2,T_0/2]$. O integrando é par, então integre em $[0,T_0/2]$ e dobre. Depois substitua $s=1-4t/T_0$, $\\d t=-\\tfrac{T_0}{4}\\d s$, que leva $t=0\\mapsto s=1$ e $t=T_0/2\\mapsto s=-1$:'},
 {t:'eq', tex:'\\begin{aligned}P_\\infty&=\\frac{2}{T_0}\\int_{0}^{T_0/2}A^{2}\\Bigl(1-\\frac{4t}{T_0}\\Bigr)^{2}\\d t=\\frac{2A^{2}}{T_0}\\int_{1}^{-1}s^{2}\\Bigl(-\\frac{T_0}{4}\\Bigr)\\d s\\\\&=\\frac{A^{2}}{2}\\int_{-1}^{1}s^{2}\\,\\d s=\\frac{A^{2}}{2}\\cdot\\frac23=\\frac{A^{2}}{3}.\\end{aligned}'},
-{t:'p', text:'Tocadas com o mesmo período, $T_0=1/220$ s, as quatro têm a mesma altura musical. A forma muda apenas o timbre do som, que o Capítulo 4 explica com harmônicos. A triangular e o dente de serra têm a mesma potência média, $A^{2}/3$, e mesmo assim soam diferentes. A potência não determina a forma.'},
+{t:'p', text:'Tocadas com o mesmo período, $T_0=1/220$ s, as quatro têm a mesma altura musical. A forma muda apenas o timbre do som, que o Capítulo 4 explica com harmônicas. A triangular e o dente de serra têm a mesma potência média, $A^{2}/3$, e mesmo assim soam diferentes. A potência não determina a forma.'},
 
 {t:'h3', text:'Sinais para o ouvido: chirp, batimentos, AM e FM'},
 {t:'figrow', items:[
@@ -852,7 +852,7 @@ window.C1 = [
  'Em $e^{(r+j\\omega_0)t}$, $r$ define a envoltória $e^{rt}$: crescimento para $r>0$, decaimento para $r<0$. $\\omega_0$ define a oscilação. Em tempo discreto, $|\\alpha|$ define a envoltória, com a fronteira em $|\\alpha|=1$.',
  'Uma exponencial de tempo discreto $e^{j\\omega_0n}$ é periódica se e somente se $\\omega_0/2\\pi$ for racional. Uma de tempo contínuo com $\\omega_0\\neq0$ sempre é.',
  '$e^{j\\omega_0 n}$ e $e^{j(\\omega_0+2\\pi)n}$ são a mesma sequência, então as frequências de tempo discreto se repetem a cada $2\\pi$. A sequência mais rápida é $e^{j\\pi n}=(-1)^{n}$.',
- '$\\sum_{n=0}^{N-1}\\alpha^{n}=(1-\\alpha^{N})/(1-\\alpha)$ para $\\alpha\\neq1$, e um harmônico somado ao longo de um período dá $N$ quando $k$ é múltiplo de $N$ e $0$ caso contrário.'
+ '$\\sum_{n=0}^{N-1}\\alpha^{n}=(1-\\alpha^{N})/(1-\\alpha)$ para $\\alpha\\neq1$, e uma harmônica somada ao longo de um período dá $N$ quando $k$ é múltiplo de $N$ e $0$ caso contrário.'
 ]},
 
 {t:'h3', text:'Exercícios'},

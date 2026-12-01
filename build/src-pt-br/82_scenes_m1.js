@@ -253,7 +253,7 @@ const CAT_PULSE = realGallery({ id:'m1-cat-pulse', nav:'Retângulo, triângulo, 
 const CAT_WAVE = realGallery({ id:'m1-cat-wave', nav:'Senoidal, quadrada, triangular, dente de serra',
   title:'Formas de Onda Periódicas: Senoidal, Quadrada, Triangular e Dente de Serra', eyebrow:'Módulo 1 · Sinais comuns', src:'pp. 2–10',
   objective:'Dar um período de quatro formas de onda padrão com sua potência média, e ouvir que período igual significa altura igual.',
-  keywords:'catalogo catálogo sinais comuns forma de onda periodica periódica senoide quadrada triangular dente de serra potencia potência media média altura timbre harmonicos harmônicos som',
+  keywords:'catalogo catálogo sinais comuns forma de onda periodica periódica senoide quadrada triangular dente de serra potencia potência media média altura timbre harmonicas harmônicas som',
   budget:'A catalogue of four periodic waveforms; each figure carries its formula and a sound button.',
   figs:[
     [()=>{ const a=P.Axes(XLOW(EXS({xr:[0,3],yr:[-1.4,1.4],xlabel:'t/T_0',ylabel:'x(t)/A',xstep:1})));
@@ -270,7 +270,7 @@ const CAT_WAVE = realGallery({ id:'m1-cat-wave', nav:'Senoidal, quadrada, triang
       return a.svg(); }, 'Dente de serra: $x(t)=A\\,(2t/T_0-1)$ para $0\\le t<T_0$. Potência média $A^2/3$.', at220(WAVE.saw)]
   ],
   notes:[
-    {t:'note', kind:'def', head:'Mesma altura', html:'Os quatro botões usam $T_0=1/220$ s, então os quatro têm a mesma altura. A forma muda a cor do som. O Módulo 4 explica isso com harmônicos.'},
+    {t:'note', kind:'def', head:'Mesma altura', html:'Os quatro botões usam $T_0=1/220$ s, então os quatro têm a mesma altura. A forma muda a cor do som. O Módulo 4 explica isso com harmônicas.'},
     {t:'note', kind:'def', head:'Mesma potência, outro som', html:'A triangular e a dente de serra têm a mesma potência média, $A^2/3$, e ainda assim soam diferentes. A potência não determina a forma.'}
   ]});
 
@@ -2223,7 +2223,7 @@ REAL_IMPULSE,
 
 { id:'m1-harmonic', module:'M1', nav:'Exponenciais harmonicamente relacionadas', title:'Exponenciais Harmonicamente Relacionadas', src:'pp. 8–10',
   objective:'Definir as famílias harmônicas em TC e TD e mostrar que em TD há só N membros distintos.',
-  keywords:'harmonico harmônico harmonicamente relacionadas exponenciais complexas periodo período comum T0 N distintas phi_k',
+  keywords:'harmonica harmônica harmonicamente relacionadas exponenciais complexas periodo período comum T0 N distintas phi_k',
   slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Módulo 1 · Exponenciais complexas', src:'pp. 8–10'},
   {t:'title', text:'Exponenciais Harmonicamente Relacionadas'},
@@ -2239,7 +2239,7 @@ REAL_IMPULSE,
       a.vline(1,{color:C.coral,opacity:.7});
       a.span(0,1,1.45,'T_0=1',{color:C.coral,tex:true});
       return a.svg(); },
-      caption:'Avance pelos quadros: os harmônicos $k=1,2,3$ com $T_0=1$. O $k$-ésimo faz $k$ ciclos completos em $T_0$, então todos recomeçam juntos em $t=T_0$.'},
+      caption:'Avance pelos quadros: as harmônicas $k=1,2,3$ com $T_0=1$. A $k$-ésima faz $k$ ciclos completos em $T_0$, então todas recomeçam juntas em $t=T_0$.'},
     {t:'legend', items:[['in','$k=1$',true],['h','$k=2$'],['out','$k=3$']]}
   ], right:[
     {t:'note', kind:'def', head:'Por que uma família', html:'O Módulo 4 constrói um sinal periódico como soma ponderada de exponenciais que compartilham seu período. Este slide dá nome a esse conjunto.'},
@@ -2288,12 +2288,12 @@ REAL_IMPULSE,
   ]}
 ]},
 
-{ id:'m1-harmsum', module:'M1', nav:'Um harmônico em um período', title:'Somando um Harmônico em um Período', src:'pp. 9–10',
-  objective:'Usar a soma geométrica finita para mostrar que um harmônico somado em um período dá N ou 0.',
+{ id:'m1-harmsum', module:'M1', nav:'Uma harmônica em um período', title:'Somando uma Harmônica em um Período', src:'pp. 9–10',
+  objective:'Usar a soma geométrica finita para mostrar que uma harmônica somada em um período dá N ou 0.',
   keywords:'soma harmonica harmônica periodo período N zero circulo círculo unitario unitário raizes raízes soma geometrica geométrica ortogonalidade',
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Módulo 1 · Exponenciais complexas', src:'pp. 9–10'},
-  {t:'title', text:'Somando um Harmônico em um Período'},
+  {t:'title', text:'Somando uma Harmônica em um Período'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true,
       frames:{labels:['$k=0$','$k=1$','$k=2$','$k=3$','$k=4$','$k=5$','$k=6$']},
@@ -2316,7 +2316,7 @@ REAL_IMPULSE,
     {t:'eq', tex:'\\begin{aligned}\\sum_{n=0}^{N-1}e^{jk(2\\pi/N)n}&=\\sum_{n=0}^{N-1}\\alpha^n,\\qquad\\alpha=e^{jk2\\pi/N}\\\\&=\\dfrac{1-\\alpha^N}{1-\\alpha}=\\dfrac{1-e^{jk2\\pi}}{1-\\alpha}=0\\end{aligned}', label:'Use a soma finita',
       note:'Isso vale quando $\\alpha\\neq1$, isto é, quando $k$ não é múltiplo de $N$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', key:true, tex:'\\sum_{n=0}^{N-1}e^{jk(2\\pi/N)n}=\\begin{cases}N,&k=0,\\pm N,\\pm2N,\\dots\\\\0,&\\text{caso contrário}\\end{cases}', label:'Um harmônico em um período',
+      {t:'eq', key:true, tex:'\\sum_{n=0}^{N-1}e^{jk(2\\pi/N)n}=\\begin{cases}N,&k=0,\\pm N,\\pm2N,\\dots\\\\0,&\\text{caso contrário}\\end{cases}', label:'Uma harmônica em um período',
         note:'Se $k$ é múltiplo de $N$, então $\\alpha=1$ e os $N$ termos valem 1. O Módulo 4 usa este resultado para achar os coeficientes da série de Fourier.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Dados', html:'$N=4$, $k=1$.<div class="nsep"></div>Quanto vale $\\sum_{n=0}^{3}e^{j\\pi n/2}$?',

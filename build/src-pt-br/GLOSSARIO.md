@@ -2,7 +2,7 @@
 
 A terminologia segue a edição brasileira de Oppenheim e Willsky, *Sinais e Sistemas*, 2ª ed., Pearson
 (trad. Daniel Vieira e Rogério Bettoni; rev. téc. Maria D. Miranda e Marcio Eisencraft). Os termos
-foram conferidos nos capítulos 1 e 2 desse livro. Onde o livro não usa o termo, a escolha está marcada
+foram conferidos nos capítulos 1 a 7 desse livro. Onde o livro não usa o termo, a escolha está marcada
 com *(escolha)* e segue o uso corrente nos cursos brasileiros (Lathi e Haykin, edições em português).
 Um termo, uma tradução: não variar ao longo do curso.
 
@@ -99,6 +99,98 @@ Um termo, uma tradução: não variar ao longo do curso.
 | recursive / nonrecursive | recursivo / não recursivo |
 | first-order, second-order | de primeira ordem, de segunda ordem |
 
+## Série de Fourier, transformadas de Fourier e amostragem (Módulos 4–7)
+
+Conferidos nos capítulos 3 a 7 da edição brasileira do Oppenheim (2026-11-30).
+
+| Inglês | Português |
+| --- | --- |
+| Fourier series | série de Fourier |
+| Fourier series coefficients, spectral coefficients | coeficientes da série de Fourier, coeficientes espectrais |
+| synthesis equation / analysis equation | equação de síntese / equação de análise |
+| harmonic (componente), k-th harmonic, odd harmonics | harmônica, k-ésima harmônica, harmônicas ímpares (como no livro: "a k-ésima harmônica") |
+| eigenfunction, eigenvalue | autofunção, autovalor |
+| Gibbs phenomenon | fenômeno de Gibbs |
+| Dirichlet conditions | condições de Dirichlet |
+| convergence | convergência |
+| partial sum, truncation | soma parcial, truncamento |
+| (mean-)square error, error energy | erro quadrático (médio), energia do erro |
+| orthogonal, orthonormal | ortogonal, ortonormal |
+| Parseval's relation | relação de Parseval |
+| DC component, DC value | componente CC (valor médio) *(escolha)* |
+| square wave, rectangular pulse, triangular pulse | onda quadrada, pulso retangular, pulso triangular |
+| frequency response | resposta em frequência |
+| magnitude, phase; magnitude–phase representation | magnitude, fase; representação magnitude-fase |
+| magnitude spectrum / phase spectrum | espectro de magnitude / espectro de fase *(escolha)* |
+| spectrum, line spectrum | espectro, espectro de raias *(escolha)* |
+| frequency-selective filter | filtro seletivo em frequência |
+| ideal low-pass / high-pass / band-pass / band-stop filter | filtro passa-baixas / passa-altas / passa-faixa / rejeita-faixa ideal |
+| passband, stopband, transition band | banda de passagem, banda de rejeição, banda de transição |
+| cutoff frequency | frequência de corte |
+| ripple | ondulação |
+| gain, decibels (dB) | ganho, decibéis (dB) |
+| Bode plot | diagrama de Bode |
+| linear phase, nonlinear phase | fase linear, fase não linear |
+| group delay, phase shift | atraso de grupo, deslocamento de fase |
+| Fourier transform, inverse Fourier transform | transformada de Fourier, transformada de Fourier inversa |
+| continuous-time Fourier transform (CTFT) | transformada de Fourier de tempo contínuo (TFTC) *(sigla: escolha)* |
+| discrete-time Fourier transform (DTFT) | transformada de Fourier de tempo discreto (TFTD) *(sigla: escolha)* |
+| discrete-time Fourier series (DTFS) | série de Fourier de tempo discreto (SFTD) *(sigla: escolha)* |
+| discrete Fourier transform (DFT), FFT | transformada discreta de Fourier (DFT), FFT (siglas mantidas) |
+| Fourier transform pair | par de transformadas de Fourier |
+| sinc function | função sinc |
+| linearity, time shifting, frequency shifting | linearidade, deslocamento no tempo, deslocamento na frequência |
+| conjugation and conjugate symmetry | conjugação e simetria conjugada |
+| differentiation / integration (property) | propriedade de diferenciação / de integração; diferenciação no tempo |
+| time and frequency scaling, time expansion | mudança de escala no tempo e na frequência, expansão no tempo |
+| duality | dualidade |
+| convolution property | propriedade da convolução |
+| multiplication property, modulation property | propriedade da multiplicação, propriedade de modulação |
+| periodic convolution | convolução periódica |
+| time–frequency tradeoff, uncertainty principle | compromisso tempo-frequência, princípio da incerteza |
+| bandwidth | largura de banda |
+| band-limited | de banda limitada |
+| amplitude modulation, carrier, sidebands | modulação em amplitude, portadora, bandas laterais |
+| demodulation, synchronous demodulation | demodulação, demodulação síncrona |
+| envelope | envoltória |
+| window, rectangular window | janela, janela retangular |
+| leakage (spectral) | vazamento espectral *(escolha)* |
+| sampling, sampling theorem | amostragem, teorema da amostragem |
+| sampling period / sampling frequency | período de amostragem / frequência de amostragem |
+| impulse-train sampling | amostragem por trem de impulsos |
+| Nyquist rate, Nyquist frequency | taxa de Nyquist, frequência de Nyquist *(a segunda: escolha)* |
+| aliasing, alias | aliasing (mantido em inglês, como no livro); alias frequency = frequência de aliasing |
+| copies, shifted copies (of the spectrum) | cópias, cópias deslocadas (o livro diz "réplicas deslocadas"; o original diz *copies*, e o curso usa "cópia" em todos os módulos) |
+| undersampling / oversampling | subamostragem / sobreamostragem |
+| anti-aliasing filter | filtro anti-aliasing *(escolha)* |
+| reconstruction, reconstruction filter | reconstrução, filtro de reconstrução |
+| interpolation, band-limited interpolation | interpolação, interpolação de banda limitada |
+| zero-order hold / first-order hold | retentor de ordem zero / retentor de primeira ordem |
+| C/D and D/C conversion | conversão C/D e D/C |
+| A/D, D/A converter | conversor analógico-digital (A/D), digital-analógico (D/A) |
+| discrete-time processing of continuous-time signals | processamento em tempo discreto de sinais de tempo contínuo |
+| decimation, interpolation (multirate) | dizimação, interpolação |
+| folding frequency | frequência de dobramento *(escolha)* |
+| baseband | banda base |
+| guard band | banda de guarda |
+| band edge | borda da banda |
+| prefilter | pré-filtro |
+| interpolation kernel | núcleo de interpolação |
+| downsampling / rate change | redução da taxa de amostragem / mudança de taxa |
+| overshoot (Gibbs) | sobressinal |
+| main lobe, side lobe, null | lóbulo principal, lóbulo lateral, nulo |
+| half-width | meia largura |
+| time-bandwidth product | produto tempo-largura de banda |
+| unnormalised sinc | sinc não normalizada |
+| standard (Fourier) pairs | pares básicos |
+| partial fractions; simple / repeated pole; cover-up rule | frações parciais; polo simples / repetido; regra do encobrimento |
+| sawtooth | dente de serra |
+| steady state | regime permanente |
+| zero crossing | cruzamento por zero |
+| signal-to-noise ratio (SNR) | relação sinal-ruído (SNR) |
+| full-scale sine | seno de fundo de escala |
+| Press Next (instrução nas legendas) | Clique em Próximo |
+
 ## Termos fixados durante a tradução
 
 | Inglês | Português |
@@ -130,7 +222,7 @@ Um termo, uma tradução: não variar ao longo do curso.
 | coprime | primos entre si |
 | squeeze theorem | teorema do confronto |
 | injective | injetora |
-| n-th harmonic | n-ésimo harmônico (3º, 5º) |
+| n-th harmonic | n-ésima harmônica (3ª, 5ª), como no livro |
 | Sketch and label | Esboce e indique os valores |
 | Work the following parts | Resolva as partes a seguir |
 | worked example | exemplo resolvido |

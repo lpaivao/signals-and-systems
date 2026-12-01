@@ -631,8 +631,8 @@ def _ss_figs():
      The solution figure sits in the last green card. */
   function solCards(q){
     const parts = [];
-    /* pt-BR: the heads are matched in both languages, because Modules 4–7
-       are still in English in this edition; `role` is what the cards key on. */
+    /* pt-BR: the heads are matched in both languages, so a module whose
+       translation lags behind the English still draws; `role` is what the cards key on. */
     q.sol.split(/(?:<br>)?<b>(Given|Find|Method|Solution(?: — [^<]*)?|Check|Contrast with discrete time|Dados|Pedido|Método|Solução(?: — [^<]*)?|Verificação|Contraste com o tempo discreto)\.<\/b>\s*/)
       .forEach((s,i,a)=>{ if(i%2) parts.push({head:s, html:a[i+1].replace(/(<br>\s*)+$/,'')}); });
     const role = h => /^(Given|Find|Dados|Pedido)$/.test(h) ? 'given'

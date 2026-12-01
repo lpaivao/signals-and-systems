@@ -7,13 +7,16 @@ const path=require('path');
 const fs=require('fs');
 const {execFileSync}=require('child_process');
 
-/* `node pw.js ../notes/topdf.js pt-br` prints the translated edition, which so far
-   has the lecture notes only. With no argument, the English documents as before. */
+/* `node pw.js ../notes/topdf.js pt-br` prints the translated edition: the lecture
+   notes, the student workbook and the formula reference (`node editions.js pt-br`
+   writes the last two). With no argument, the English documents as before. */
 const LOCALE = process.argv[2] || '';
 const COURSE = LOCALE==='pt-br' ? 'Sinais e Sistemas' : 'Signals and Systems';
 const FOOT = LOCALE==='pt-br' ? '© 2026 Hüseyin Uğur Yıldız · huguryildiz.com · Conteúdo do curso: CC BY-NC-SA 4.0 · Tradução pt-BR' : '';
 const EDITIONS = LOCALE==='pt-br' ? [
-  ['Notas_de_Aula',        'Notas de Aula']
+  ['Notas_de_Aula',        'Notas de Aula'],
+  ['Caderno_do_Aluno',     'Caderno do Aluno'],
+  ['Formulario',           'Formulário e Notação']
 ] : [
   ['Lecture_Notes',        'Lecture Notes'],
   ['Student_Workbook',     'Student Workbook'],
